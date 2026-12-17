@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type SubmitEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useFetcher, useNavigate, type ActionFunctionArgs } from 'react-router-dom';
 import { useUnsavedChanges } from '@hooks';
+import { parseForm, text, textList } from '@utils';
 import RecipeDetailForm, { type RecipeFormState, type RecipeGroup } from '../components/RecipeDetailForm';
 
 const DEFAULT_GROUPS: RecipeGroup[] = [
@@ -18,16 +19,77 @@ const createEmptyRecipeForm = (): RecipeFormState => ({
   steps: ['']
 });
 
+export async function createRecipeAction({ request }: ActionFunctionArgs) {
+  const formData = await request.formData();
+  const result = parseForm(formData, {
+    name: text((value) => Boolean(value.trim())),
+    description: text(),
+    groupId: text(),
+    measurementSystem: text(),
+    ingredients: textList(),
+    steps: textList()
+  });
+
+  if (!result.ok) {
+    return result;
+  }
+
+  const { name, description, groupId, measurementSystem, ingredients, steps } = result.data;
+  const payload = {
+    name: name.trim(),
+    description: description.trim(),
+    groupId: groupId || null,
+    measurementSystem,
+    ingredients: ingredients.map((ingredient) => ({ name: ingredient.trim() })).filter(Boolean),
+    steps: steps.map((step) => step.trim()).filter(Boolean)
+  };
+
+  try {
+    const response = await fetch('/api/recipes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error('Unable to save the recipe. Please try again.');
+    }
+
+    return { ok: true, error: '' };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Unable to save the recipe. Please try again.'
+    };
+  }
+}
+
 function RecipeDetailPage() {
   const navigate = useNavigate();
-  const initialFormState = useMemo(() => createEmptyRecipeForm(), []);
+  const fetcher = useFetcher<typeof createRecipeAction>();
+  const [initialFormState, setInitialFormState] = useState(createEmptyRecipeForm);
   const [formState, setFormState] = useState<RecipeFormState>(initialFormState);
   const [recipeGroups, setRecipeGroups] = useState(DEFAULT_GROUPS);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [navigateAfterSave, setNavigateAfterSave] = useState(false);
+  const submittedForm = useRef<RecipeFormState | null>(null);
   const isDirty = JSON.stringify(formState) !== JSON.stringify(initialFormState);
 
   const unsavedChangesDialog = useUnsavedChanges(isDirty);
+
+  useEffect(() => {
+    if (fetcher.state === 'idle' && fetcher.data?.ok && submittedForm.current) {
+      setInitialFormState(submittedForm.current);
+      submittedForm.current = null;
+      setNavigateAfterSave(true);
+    }
+  }, [fetcher.data, fetcher.state]);
+
+  useEffect(() => {
+    if (navigateAfterSave) {
+      setNavigateAfterSave(false);
+      navigate('/recipes');
+    }
+  }, [navigate, navigateAfterSave]);
 
   useEffect(() => {
     const loadGroups = async () => {
@@ -63,44 +125,8 @@ function RecipeDetailPage() {
     setFormState((currentState) => ({ ...currentState, [fieldName]: nextValues }));
   };
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const trimmedName = formState.name.trim();
-    if (!trimmedName) {
-      setSubmitError('Please enter a recipe name before saving.');
-      return;
-    }
-
-    const payload = {
-      name: trimmedName,
-      description: formState.description.trim(),
-      groupId: formState.groupId || null,
-      measurementSystem: formState.measurementSystem,
-      ingredients: formState.ingredients.map((ingredient) => ({ name: ingredient.trim() })).filter(Boolean),
-      steps: formState.steps.map((step) => step.trim()).filter(Boolean)
-    };
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const response = await fetch('/api/recipes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        throw new Error('Unable to save the recipe. Please try again.');
-      }
-
-      navigate('/recipes');
-    } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to save the recipe. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSubmit = () => {
+    submittedForm.current = formState;
   };
 
   return (
@@ -112,16 +138,17 @@ function RecipeDetailPage() {
         </div>
       </div>
 
-      <RecipeDetailForm
-        formState={formState}
-        recipeGroups={recipeGroups}
-        isSubmitting={isSubmitting}
-        submitError={submitError}
-        onInputChange={handleInputChange}
-        onListChange={handleListChange}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate('/recipes')}
-      />
+      <fetcher.Form className="recipe-detail-form flex flex-col gap-8" method="post" onSubmit={handleSubmit}>
+        <RecipeDetailForm
+          formState={formState}
+          recipeGroups={recipeGroups}
+          isSubmitting={fetcher.state !== 'idle'}
+          submitError={fetcher.state === 'idle' ? (fetcher.data?.error ?? '') : ''}
+          onInputChange={handleInputChange}
+          onListChange={handleListChange}
+          onCancel={() => navigate('/recipes')}
+        />
+      </fetcher.Form>
       {unsavedChangesDialog}
     </section>
   );

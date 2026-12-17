@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
+import type { ActionFunction } from 'react-router-dom';
 import { IconName } from './consts/icons';
 import HomePage from './features/home/pages/HomePage';
-import RecipeDetailPage from './features/recipes/pages/RecipeDetailPage';
+import RecipeDetailPage, { createRecipeAction } from './features/recipes/pages/RecipeDetailPage';
 import RecipeListPage from './features/recipes/pages/RecipeListPage';
 
 type AppRoute = {
   path: string;
   element: ReactNode;
+  action?: ActionFunction;
   navigation?: {
     label: string;
     to: string;
@@ -14,7 +16,7 @@ type AppRoute = {
   };
 };
 
-export const APP_ROUTES = [
+export const APP_ROUTES: readonly AppRoute[] = [
   {
     path: '/',
     element: <HomePage />,
@@ -31,8 +33,9 @@ export const APP_ROUTES = [
   },
   {
     path: '/recipes/new',
-    element: <RecipeDetailPage />
+    element: <RecipeDetailPage />,
+    action: createRecipeAction
   }
-] satisfies readonly AppRoute[];
+];
 
 export const NAVIGATION_LINKS = APP_ROUTES.flatMap((route) => (route.navigation ? [route.navigation] : []));

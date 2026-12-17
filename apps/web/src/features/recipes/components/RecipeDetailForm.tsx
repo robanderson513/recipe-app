@@ -1,4 +1,4 @@
-import type { ChangeEventHandler, FormEventHandler } from 'react';
+import type { ChangeEventHandler } from 'react';
 import Button from '@ui/Button';
 import { Dropdown, Input, RepeatableField, TextArea } from '@form';
 import './recipe-detail-form.css';
@@ -26,7 +26,6 @@ type RecipeDetailFormProps = {
   submitError: string;
   onInputChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
   onListChange: (fieldName: 'ingredients' | 'steps', nextValues: string[]) => void;
-  onSubmit: FormEventHandler<HTMLFormElement>;
   onCancel: () => void;
 };
 
@@ -37,11 +36,10 @@ function RecipeDetailForm({
   submitError,
   onInputChange,
   onListChange,
-  onSubmit,
   onCancel
 }: RecipeDetailFormProps) {
   return (
-    <form className="recipe-detail-form flex flex-col gap-8" onSubmit={onSubmit}>
+    <>
       <div className="field-group">
         <Input
           label="Recipe name"
@@ -86,6 +84,7 @@ function RecipeDetailForm({
       </div>
 
       <RepeatableField
+        name="ingredients"
         label="Ingredients"
         addButtonText="Add ingredient"
         placeholder="Ex. 2 cups flour"
@@ -94,6 +93,7 @@ function RecipeDetailForm({
       />
 
       <RepeatableField
+        name="steps"
         label="Steps"
         addButtonText="Add step"
         placeholder="Ex. Preheat the oven to 180°C"
@@ -115,7 +115,7 @@ function RecipeDetailForm({
           {isSubmitting ? 'Saving...' : 'Save recipe'}
         </Button>
       </div>
-    </form>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@ import Button from '@ui/Button';
 import { Input, Label } from '@form';
 
 type RepeatableFieldProps = {
+  name: string;
   label: string;
   addButtonText: string;
   placeholder: string;
@@ -10,7 +11,7 @@ type RepeatableFieldProps = {
   onChange: (nextValues: string[]) => void;
 };
 
-function RepeatableField({ label, addButtonText, placeholder, values, onChange }: RepeatableFieldProps) {
+function RepeatableField({ name, label, addButtonText, placeholder, values, onChange }: RepeatableFieldProps) {
   const fieldId = useId();
 
   const handleValueChange = (index: number, nextValue: string) => {
@@ -46,7 +47,7 @@ function RepeatableField({ label, addButtonText, placeholder, values, onChange }
           </div>
           <Input
             id={`${fieldId}-${index}`}
-            name={`${label.toLowerCase()}-${index + 1}`}
+            name={name}
             value={value}
             placeholder={placeholder}
             onChange={(event) => handleValueChange(index, event.target.value)}
