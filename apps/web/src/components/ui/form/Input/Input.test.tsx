@@ -6,8 +6,8 @@ describe('Input', () => {
   it('marks required fields with an asterisk', () => {
     render(<Input label="Recipe name" required />);
 
-    expect(screen.getByText('*')).toHaveClass('input-required-marker');
-    expect(screen.getByLabelText('Recipe name *')).toBeRequired();
+    expect(screen.getByText('*')).toHaveClass('label-required-marker');
+    expect(screen.getByRole('textbox', { name: 'Recipe name' })).toBeRequired();
   });
 
   it('does not mark optional fields with an asterisk', () => {
