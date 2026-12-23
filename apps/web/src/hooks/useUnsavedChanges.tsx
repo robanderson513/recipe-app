@@ -7,6 +7,12 @@ function useUnsavedChanges(isDirty: boolean) {
   const blocker = useBlocker(isDirty);
 
   useEffect(() => {
+    if (!isDirty && blocker.state === 'blocked') {
+      blocker.reset();
+    }
+  }, [blocker, isDirty]);
+
+  useEffect(() => {
     if (!isDirty) {
       return;
     }

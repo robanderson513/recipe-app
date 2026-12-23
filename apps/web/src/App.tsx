@@ -10,7 +10,7 @@ const router = createBrowserRouter([
       </AppLayout>
     ),
     children: [
-      ...APP_ROUTES.map(({ path, element }) => ({ path, element })),
+      ...APP_ROUTES.map(({ path, element, action }) => ({ path, element, action })),
       { path: '*', element: <Navigate to="/" replace /> }
     ]
   }
