@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
 import { RecipeGroupsModule } from './recipe-groups/recipe-groups.module';
 import { RecipesModule } from './recipe/recipes.module';
+import { LabelsModule } from './labels/labels.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { RecipesModule } from './recipe/recipes.module';
     }),
     HealthModule,
     RecipesModule,
+    LabelsModule,
     RecipeGroupsModule
   ]
 })
