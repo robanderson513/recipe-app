@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon, { IconName } from '../../consts/icons';
+import { APP_ROUTES, NAVIGATION_LINKS } from '../../routes';
 import Button from '../ui/Button/Button';
 import NavigationLinks from './NavigationLinks';
 import './navigation.css';
@@ -10,6 +11,10 @@ const DESKTOP_NAVIGATION_ID = 'desktop-navigation-panel';
 function AppLayout({ children }: { children: ReactNode }) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
   const navigationRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const showBottomNavigation = NAVIGATION_LINKS.some((link) => link.to === pathname);
+  const backTo = APP_ROUTES.find((route) => route.path === pathname)?.backTo;
 
   useEffect(() => {
     if (!isNavigationOpen) {
@@ -35,9 +40,16 @@ function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="app-container">
       <header className="app-header">
-        <Link className="brand" to="/" aria-label="Recipe App home">
-          Recipe App
-        </Link>
+        <div className="flex items-center gap-2">
+          {backTo && (
+            <Button variant="icon" aria-label="Back to recipes" onClick={() => navigate(backTo)}>
+              <Icon name={IconName.ArrowBack} />
+            </Button>
+          )}
+          <Link className="brand" to="/" aria-label="Recipe App home">
+            Recipe App
+          </Link>
+        </div>
         <Button
           variant="icon"
           aria-controls={DESKTOP_NAVIGATION_ID}
@@ -64,7 +76,7 @@ function AppLayout({ children }: { children: ReactNode }) {
         <main className="page-content">{children}</main>
       </div>
 
-      <NavigationLinks variant="mobile" />
+      {showBottomNavigation && <NavigationLinks variant="mobile" />}
     </div>
   );
 }

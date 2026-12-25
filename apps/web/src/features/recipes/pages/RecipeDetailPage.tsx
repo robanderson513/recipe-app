@@ -4,6 +4,7 @@ import { useUnsavedChanges } from '@hooks';
 import { parseForm, text, textList } from '@utils';
 import type { MultiSelectOption } from '@form';
 import RecipeDetailForm, { type RecipeFormState } from '../components/RecipeDetailForm';
+import './recipe-detail-page.css';
 
 const createEmptyRecipeForm = (): RecipeFormState => ({
   name: '',
@@ -150,10 +151,10 @@ function RecipeDetailPage() {
   };
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="recipe-detail-page">
       <p className="overline">Create</p>
 
-      <fetcher.Form className="recipe-detail-form flex flex-col gap-4" method="post" onSubmit={handleSubmit}>
+      <fetcher.Form className="recipe-detail-form" method="post" onSubmit={handleSubmit}>
         <RecipeDetailForm
           formState={formState}
           isSubmitting={fetcher.state !== 'idle'}

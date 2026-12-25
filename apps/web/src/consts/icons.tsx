@@ -5,6 +5,7 @@ export enum IconName {
   Recipes = 'recipes',
   Menu = 'menu',
   Close = 'close',
+  ArrowBack = 'arrow-back',
   ExpandMore = 'expand-more'
 }
 
@@ -21,6 +22,7 @@ export const ICON_PATHS: Record<IconName, readonly string[]> = {
   [IconName.Recipes]: ['M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z', 'M7 4v14a2 2 0 0 0 2 2M9 8h7M9 12h7'],
   [IconName.Menu]: ['M4 6h16M4 12h16M4 18h16'],
   [IconName.Close]: ['m6 6 12 12M18 6 6 18'],
+  [IconName.ArrowBack]: ['m15 18-6-6 6-6M9 12h12'],
   [IconName.ExpandMore]: ['m6 9 6 6 6-6']
 } as const;
 
