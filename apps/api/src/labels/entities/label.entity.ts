@@ -9,7 +9,7 @@ export class Label {
   @Column({ type: 'varchar', length: 40, unique: true })
   name!: string;
 
-  @ManyToMany(() => Recipe, (recipe) => recipe.labels)
+  @ManyToMany(() => Recipe, (recipe) => recipe.labels, { onDelete: 'CASCADE' })
   recipes!: Recipe[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
