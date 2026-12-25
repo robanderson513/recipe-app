@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Icon, { IconName } from '../../consts/icons';
+import { NAVIGATION_LINKS } from '../../routes';
 import Button from '../ui/Button/Button';
 import NavigationLinks from './NavigationLinks';
 import './navigation.css';
@@ -10,6 +11,8 @@ const DESKTOP_NAVIGATION_ID = 'desktop-navigation-panel';
 function AppLayout({ children }: { children: ReactNode }) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
   const navigationRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const showBottomNavigation = NAVIGATION_LINKS.some((link) => link.to === pathname);
 
   useEffect(() => {
     if (!isNavigationOpen) {
@@ -64,7 +67,7 @@ function AppLayout({ children }: { children: ReactNode }) {
         <main className="page-content">{children}</main>
       </div>
 
-      <NavigationLinks variant="mobile" />
+      {showBottomNavigation && <NavigationLinks variant="mobile" />}
     </div>
   );
 }

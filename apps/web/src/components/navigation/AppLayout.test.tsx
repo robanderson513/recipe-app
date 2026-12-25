@@ -4,9 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import AppLayout from './AppLayout';
 
-function renderAppLayout() {
+function renderAppLayout(initialEntry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <AppLayout>
         <button type="button">Page action</button>
       </AppLayout>
@@ -15,6 +15,18 @@ function renderAppLayout() {
 }
 
 describe('AppLayout', () => {
+  it.each(['/', '/recipes'])('shows the bottom navigation on the main page %s', (pathname) => {
+    const { container } = renderAppLayout(pathname);
+
+    expect(container.querySelector('.mobile-navigation')).toBeInTheDocument();
+  });
+
+  it.each(['/recipes/new', '/labels'])('hides the bottom navigation on the detail page %s', (pathname) => {
+    const { container } = renderAppLayout(pathname);
+
+    expect(container.querySelector('.mobile-navigation')).not.toBeInTheDocument();
+  });
+
   it('closes the desktop navigation when clicking outside it', async () => {
     const user = userEvent.setup();
     renderAppLayout();
