@@ -150,15 +150,10 @@ function RecipeDetailPage() {
   };
 
   return (
-    <section className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-        <div className="flex flex-col gap-2">
-          <p className="overline">Create</p>
-          <h1 className="text-display font-heading font-weight-emphasis">Recipe detail</h1>
-        </div>
-      </div>
+    <section className="flex flex-col gap-4">
+      <p className="overline">Create</p>
 
-      <fetcher.Form className="recipe-detail-form flex flex-col gap-8" method="post" onSubmit={handleSubmit}>
+      <fetcher.Form className="recipe-detail-form flex flex-col gap-4" method="post" onSubmit={handleSubmit}>
         <RecipeDetailForm
           formState={formState}
           isSubmitting={fetcher.state !== 'idle'}

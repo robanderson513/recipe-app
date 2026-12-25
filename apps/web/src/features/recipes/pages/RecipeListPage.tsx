@@ -53,6 +53,9 @@ function RecipeListPage() {
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="text-neutral" onClick={() => navigate('/labels')}>
+            Manage labels
+          </Button>
           <Button variant="secondary" aria-label="Add a new recipe" onClick={() => navigate('/recipes/new')}>
             Add recipe
           </Button>
