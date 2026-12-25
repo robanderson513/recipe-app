@@ -33,14 +33,27 @@ function RecipeDetailForm({
   return (
     <>
       <div className="field-group">
-        <Input
-          label="Recipe name"
-          name="name"
-          value={formState.name}
-          onChange={onInputChange}
-          placeholder="Ex. Lemon herb chicken"
-          required
-        />
+        <div className="field-row">
+          <Input
+            label="Recipe name"
+            name="name"
+            value={formState.name}
+            onChange={onInputChange}
+            placeholder="Ex. Lemon herb chicken"
+            required
+          />
+
+          <Dropdown
+            label="Measurement system"
+            name="measurementSystem"
+            value={formState.measurementSystem}
+            onChange={onInputChange}
+            options={[
+              { key: 'metric', value: 'Metric' },
+              { key: 'imperial', value: 'Imperial' }
+            ]}
+          />
+        </div>
 
         <TextArea
           label="Recipe description"
@@ -51,16 +64,7 @@ function RecipeDetailForm({
         />
       </div>
 
-      <Dropdown
-        label="Measurement system"
-        name="measurementSystem"
-        value={formState.measurementSystem}
-        onChange={onInputChange}
-        options={[
-          { key: 'metric', value: 'Metric' },
-          { key: 'imperial', value: 'Imperial' }
-        ]}
-      />
+      <p>Repeatable Multiselect Label here</p>
 
       <RepeatableField
         name="ingredients"

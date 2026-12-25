@@ -1,5 +1,14 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinTable,
+  ManyToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn
+} from 'typeorm';
 import { CreateIngredientDto } from '../dto/create-ingredient.dto';
+import { Label } from '../../labels/entities/label.entity';
 
 @Entity({ name: 'recipe' })
 export class Recipe {
@@ -17,6 +26,10 @@ export class Recipe {
 
   @Column({ type: 'jsonb' })
   steps!: string[];
+
+  @ManyToMany(() => Label, (label) => label.recipes)
+  @JoinTable({ name: 'recipe_label' })
+  labels!: Label[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

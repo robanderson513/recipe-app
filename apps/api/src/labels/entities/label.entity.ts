@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, ManyToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Recipe } from '../../recipe/entities/recipe.entity';
 
 @Entity('label')
 export class Label {
@@ -7,6 +8,9 @@ export class Label {
 
   @Column({ type: 'varchar', length: 40 })
   name!: string;
+
+  @ManyToMany(() => Recipe, (recipe) => recipe.labels)
+  recipes!: Recipe[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
