@@ -1,12 +1,36 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Icon, { IconName } from '../../consts/icons';
 import Button from '../ui/Button/Button';
 import NavigationLinks from './NavigationLinks';
 import './navigation.css';
 
+const DESKTOP_NAVIGATION_ID = 'desktop-navigation-panel';
+
 function AppLayout({ children }: { children: ReactNode }) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const navigationRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isNavigationOpen) {
+      return;
+    }
+
+    const closeNavigationOnOutsideClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        (navigationRef.current?.contains(target) || target.closest(`[aria-controls="${DESKTOP_NAVIGATION_ID}"]`))
+      ) {
+        return;
+      }
+
+      setIsNavigationOpen(false);
+    };
+
+    document.addEventListener('click', closeNavigationOnOutsideClick);
+    return () => document.removeEventListener('click', closeNavigationOnOutsideClick);
+  }, [isNavigationOpen]);
 
   return (
     <div className="app-container">
@@ -16,7 +40,7 @@ function AppLayout({ children }: { children: ReactNode }) {
         </Link>
         <Button
           variant="icon"
-          aria-controls="desktop-navigation-panel"
+          aria-controls={DESKTOP_NAVIGATION_ID}
           aria-expanded={isNavigationOpen}
           aria-label={isNavigationOpen ? 'Close navigation' : 'Open navigation'}
           onClick={() => setIsNavigationOpen((isOpen) => !isOpen)}
@@ -27,8 +51,9 @@ function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="content-layout">
         <aside
+          ref={navigationRef}
           className={`desktop-sidebar${isNavigationOpen ? ' is-open' : ''}`}
-          id="desktop-navigation-panel"
+          id={DESKTOP_NAVIGATION_ID}
           aria-label="Desktop navigation"
           aria-hidden={!isNavigationOpen}
           inert={!isNavigationOpen}
