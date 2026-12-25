@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ActionFunction } from 'react-router-dom';
 import { IconName } from './consts/icons';
 import HomePage from './features/home/pages/HomePage';
+import LabelsPage from './features/labels/pages/LabelsPage';
 import RecipeDetailPage, { createRecipeAction } from './features/recipes/pages/RecipeDetailPage';
 import RecipeListPage from './features/recipes/pages/RecipeListPage';
 
@@ -35,6 +36,10 @@ export const APP_ROUTES: readonly AppRoute[] = [
     path: '/recipes/new',
     element: <RecipeDetailPage />,
     action: createRecipeAction
+  },
+  {
+    path: '/labels',
+    element: <LabelsPage />
   }
 ];
 

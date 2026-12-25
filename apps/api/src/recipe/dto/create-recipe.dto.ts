@@ -1,5 +1,14 @@
 import { Transform, Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsNotEmpty, IsString, MaxLength, ValidateNested } from 'class-validator';
+import {
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateNested
+} from 'class-validator';
 import { CreateIngredientDto } from './create-ingredient.dto';
 
 export class CreateRecipeDto {
@@ -11,6 +20,11 @@ export class CreateRecipeDto {
 
   @MaxLength(500)
   description!: string;
+
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  labelIds!: string[];
 
   @IsArray()
   @ArrayMinSize(1)

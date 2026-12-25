@@ -1,6 +1,6 @@
 import type { ChangeEventHandler } from 'react';
 import Button from '@ui/Button';
-import { Dropdown, Input, RepeatableField, TextArea } from '@form';
+import { Dropdown, Input, MultiSelect, RepeatableField, TextArea, type MultiSelectOption } from '@form';
 import './recipe-detail-form.css';
 
 type MeasurementSystem = 'metric' | 'imperial';
@@ -8,47 +8,61 @@ type MeasurementSystem = 'metric' | 'imperial';
 export type RecipeFormState = {
   name: string;
   description: string;
-  groupId: string;
   measurementSystem: MeasurementSystem;
+  labelIds: string[];
   ingredients: string[];
   steps: string[];
 };
 
-export type RecipeGroup = {
-  id: string;
-  name: string;
-};
-
 type RecipeDetailFormProps = {
   formState: RecipeFormState;
-  recipeGroups: RecipeGroup[];
   isSubmitting: boolean;
   submitError: string;
+  labelOptions: MultiSelectOption[];
+  labelMessage?: string;
+  onCreateLabel: (name: string) => void;
   onInputChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+  onLabelsChange: (labelIds: string[]) => void;
   onListChange: (fieldName: 'ingredients' | 'steps', nextValues: string[]) => void;
   onCancel: () => void;
 };
 
 function RecipeDetailForm({
   formState,
-  recipeGroups,
   isSubmitting,
   submitError,
+  labelOptions,
+  labelMessage,
+  onCreateLabel,
   onInputChange,
+  onLabelsChange,
   onListChange,
   onCancel
 }: RecipeDetailFormProps) {
   return (
     <>
       <div className="field-group">
-        <Input
-          label="Recipe name"
-          name="name"
-          value={formState.name}
-          onChange={onInputChange}
-          placeholder="Ex. Lemon herb chicken"
-          required
-        />
+        <div className="field-row">
+          <Input
+            label="Recipe name"
+            name="name"
+            value={formState.name}
+            onChange={onInputChange}
+            placeholder="Ex. Lemon herb chicken"
+            required
+          />
+
+          <Dropdown
+            label="Measurement system"
+            name="measurementSystem"
+            value={formState.measurementSystem}
+            onChange={onInputChange}
+            options={[
+              { key: 'metric', value: 'Metric' },
+              { key: 'imperial', value: 'Imperial' }
+            ]}
+          />
+        </div>
 
         <TextArea
           label="Recipe description"
@@ -59,29 +73,16 @@ function RecipeDetailForm({
         />
       </div>
 
-      <div className="field-row">
-        <Dropdown
-          label="Recipe group"
-          name="groupId"
-          value={formState.groupId}
-          onChange={onInputChange}
-          options={[
-            { key: '', value: 'No group' },
-            ...recipeGroups.map((group) => ({ key: group.id, value: group.name }))
-          ]}
-        />
-
-        <Dropdown
-          label="Measurement system"
-          name="measurementSystem"
-          value={formState.measurementSystem}
-          onChange={onInputChange}
-          options={[
-            { key: 'metric', value: 'Metric' },
-            { key: 'imperial', value: 'Imperial' }
-          ]}
-        />
-      </div>
+      <MultiSelect
+        label="Labels"
+        name="labelIds"
+        options={labelOptions}
+        selectedIds={formState.labelIds}
+        message={labelMessage}
+        placeholder="Search or create a label..."
+        onChange={onLabelsChange}
+        onCreate={onCreateLabel}
+      />
 
       <RepeatableField
         name="ingredients"
