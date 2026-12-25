@@ -2,18 +2,11 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useFetcher, useNavigate, type ActionFunctionArgs } from 'react-router-dom';
 import { useUnsavedChanges } from '@hooks';
 import { parseForm, text, textList } from '@utils';
-import RecipeDetailForm, { type RecipeFormState, type RecipeGroup } from '../components/RecipeDetailForm';
-
-const DEFAULT_GROUPS: RecipeGroup[] = [
-  { id: 'favorites', name: 'Favorites' },
-  { id: 'weeknight', name: 'Weeknight dinners' },
-  { id: 'desserts', name: 'Desserts' }
-];
+import RecipeDetailForm, { type RecipeFormState } from '../components/RecipeDetailForm';
 
 const createEmptyRecipeForm = (): RecipeFormState => ({
   name: '',
   description: '',
-  groupId: '',
   measurementSystem: 'metric',
   ingredients: [''],
   steps: ['']
@@ -69,7 +62,6 @@ function RecipeDetailPage() {
   const fetcher = useFetcher<typeof createRecipeAction>();
   const [initialFormState, setInitialFormState] = useState(createEmptyRecipeForm);
   const [formState, setFormState] = useState<RecipeFormState>(initialFormState);
-  const [recipeGroups, setRecipeGroups] = useState(DEFAULT_GROUPS);
   const [navigateAfterSave, setNavigateAfterSave] = useState(false);
   const submittedForm = useRef<RecipeFormState | null>(null);
   const isDirty = JSON.stringify(formState) !== JSON.stringify(initialFormState);
@@ -90,31 +82,6 @@ function RecipeDetailPage() {
       navigate('/recipes');
     }
   }, [navigate, navigateAfterSave]);
-
-  useEffect(() => {
-    const loadGroups = async () => {
-      try {
-        const response = await fetch('/api/recipe-groups');
-        if (!response.ok) {
-          return;
-        }
-
-        const groups = await response.json();
-        if (Array.isArray(groups) && groups.length > 0) {
-          setRecipeGroups(
-            groups.map((group: { id?: string; name?: string }) => ({
-              id: String(group.id ?? group.name ?? ''),
-              name: String(group.name ?? 'Untitled group')
-            }))
-          );
-        }
-      } catch {
-        // Fall back to the default recipe groups when the API is unavailable.
-      }
-    };
-
-    void loadGroups();
-  }, []);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
@@ -141,7 +108,6 @@ function RecipeDetailPage() {
       <fetcher.Form className="recipe-detail-form flex flex-col gap-8" method="post" onSubmit={handleSubmit}>
         <RecipeDetailForm
           formState={formState}
-          recipeGroups={recipeGroups}
           isSubmitting={fetcher.state !== 'idle'}
           submitError={fetcher.state === 'idle' ? (fetcher.data?.error ?? '') : ''}
           onInputChange={handleInputChange}

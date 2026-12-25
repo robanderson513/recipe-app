@@ -8,20 +8,13 @@ type MeasurementSystem = 'metric' | 'imperial';
 export type RecipeFormState = {
   name: string;
   description: string;
-  groupId: string;
   measurementSystem: MeasurementSystem;
   ingredients: string[];
   steps: string[];
 };
 
-export type RecipeGroup = {
-  id: string;
-  name: string;
-};
-
 type RecipeDetailFormProps = {
   formState: RecipeFormState;
-  recipeGroups: RecipeGroup[];
   isSubmitting: boolean;
   submitError: string;
   onInputChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
@@ -31,7 +24,6 @@ type RecipeDetailFormProps = {
 
 function RecipeDetailForm({
   formState,
-  recipeGroups,
   isSubmitting,
   submitError,
   onInputChange,
@@ -59,29 +51,16 @@ function RecipeDetailForm({
         />
       </div>
 
-      <div className="field-row">
-        <Dropdown
-          label="Recipe group"
-          name="groupId"
-          value={formState.groupId}
-          onChange={onInputChange}
-          options={[
-            { key: '', value: 'No group' },
-            ...recipeGroups.map((group) => ({ key: group.id, value: group.name }))
-          ]}
-        />
-
-        <Dropdown
-          label="Measurement system"
-          name="measurementSystem"
-          value={formState.measurementSystem}
-          onChange={onInputChange}
-          options={[
-            { key: 'metric', value: 'Metric' },
-            { key: 'imperial', value: 'Imperial' }
-          ]}
-        />
-      </div>
+      <Dropdown
+        label="Measurement system"
+        name="measurementSystem"
+        value={formState.measurementSystem}
+        onChange={onInputChange}
+        options={[
+          { key: 'metric', value: 'Metric' },
+          { key: 'imperial', value: 'Imperial' }
+        ]}
+      />
 
       <RepeatableField
         name="ingredients"

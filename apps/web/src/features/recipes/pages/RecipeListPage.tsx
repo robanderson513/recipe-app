@@ -2,17 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@ui/Button';
 import ExpansionPanel from '@ui/ExpansionPanel';
-import AddRecipeGroupDialog from '../components/AddRecipeGroupDialog';
 import './recipe-list-page.css';
 
 type RecipeGroup = {
   id: string;
   name: string;
   recipes: string[];
-};
-
-type CreateRecipeGroupRequest = {
-  name: string;
 };
 
 const MOCK_RECIPE_GROUPS: RecipeGroup[] = [
@@ -37,7 +32,6 @@ function RecipeListPage() {
   const navigate = useNavigate();
   const [recipeGroups, setRecipeGroups] = useState<RecipeGroup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isGroupDialogOpen, setIsGroupDialogOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -49,23 +43,6 @@ function RecipeListPage() {
   }, []);
 
   const hasSavedRecipes = recipeGroups.some((group) => group.recipes.length > 0);
-
-  const handleCreateGroup = async (name: string) => {
-    const request: CreateRecipeGroupRequest = { name };
-    const response = await fetch('/api/recipe-groups', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request)
-    });
-
-    if (!response.ok) {
-      throw new Error('Unable to save the recipe group. Please try again.');
-    }
-
-    const createdGroup: Pick<RecipeGroup, 'id' | 'name'> = await response.json();
-    setRecipeGroups((currentGroups) => [{ ...createdGroup, recipes: [] }, ...currentGroups]);
-    setIsGroupDialogOpen(false);
-  };
 
   return (
     <section className="recipe-list-page">
@@ -79,7 +56,6 @@ function RecipeListPage() {
           <Button variant="secondary" aria-label="Add a new recipe" onClick={() => navigate('/recipes/new')}>
             Add recipe
           </Button>
-          <Button onClick={() => setIsGroupDialogOpen(true)}>Create group</Button>
         </div>
       </div>
 
@@ -94,7 +70,6 @@ function RecipeListPage() {
           <p className="text-secondary">
             Start collecting your favorite meals and organize them into groups as you go.
           </p>
-          <Button onClick={() => setIsGroupDialogOpen(true)}>Create group</Button>
         </div>
       ) : (
         <div className="flex flex-col gap-4" aria-live="polite">
@@ -124,10 +99,6 @@ function RecipeListPage() {
             );
           })}
         </div>
-      )}
-
-      {isGroupDialogOpen && (
-        <AddRecipeGroupDialog onCancel={() => setIsGroupDialogOpen(false)} onSubmit={handleCreateGroup} />
       )}
     </section>
   );
