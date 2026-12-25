@@ -41,74 +41,76 @@ function RecipeDetailForm({
 }: RecipeDetailFormProps) {
   return (
     <>
-      <div className="field-group">
-        <div className="field-row">
-          <Input
-            label="Recipe name"
-            name="name"
-            value={formState.name}
-            onChange={onInputChange}
-            placeholder="Ex. Lemon herb chicken"
-            required
-          />
+      <div className="recipe-detail-fields">
+        <div className="field-group">
+          <div className="field-row">
+            <Input
+              label="Recipe name"
+              name="name"
+              value={formState.name}
+              onChange={onInputChange}
+              placeholder="Ex. Lemon herb chicken"
+              required
+            />
 
-          <Dropdown
-            label="Measurement system"
-            name="measurementSystem"
-            value={formState.measurementSystem}
+            <Dropdown
+              label="Measurement system"
+              name="measurementSystem"
+              value={formState.measurementSystem}
+              onChange={onInputChange}
+              options={[
+                { key: 'metric', value: 'Metric' },
+                { key: 'imperial', value: 'Imperial' }
+              ]}
+            />
+          </div>
+
+          <TextArea
+            label="Recipe description"
+            name="description"
+            value={formState.description}
             onChange={onInputChange}
-            options={[
-              { key: 'metric', value: 'Metric' },
-              { key: 'imperial', value: 'Imperial' }
-            ]}
+            placeholder="Tell your future self what makes this recipe special."
           />
         </div>
 
-        <TextArea
-          label="Recipe description"
-          name="description"
-          value={formState.description}
-          onChange={onInputChange}
-          placeholder="Tell your future self what makes this recipe special."
+        <MultiSelect
+          label="Labels"
+          name="labelIds"
+          options={labelOptions}
+          selectedIds={formState.labelIds}
+          message={labelMessage}
+          placeholder="Search or create a label..."
+          onChange={onLabelsChange}
+          onCreate={onCreateLabel}
         />
+
+        <RepeatableField
+          name="ingredients"
+          label="Ingredients"
+          addButtonText="Add ingredient"
+          placeholder="Ex. 2 cups flour"
+          values={formState.ingredients}
+          onChange={(nextValues) => onListChange('ingredients', nextValues)}
+        />
+
+        <RepeatableField
+          name="steps"
+          label="Steps"
+          addButtonText="Add step"
+          placeholder="Ex. Preheat the oven to 180°C"
+          values={formState.steps}
+          onChange={(nextValues) => onListChange('steps', nextValues)}
+        />
+
+        {submitError && (
+          <p className="recipe-detail-error" role="alert">
+            {submitError}
+          </p>
+        )}
       </div>
 
-      <MultiSelect
-        label="Labels"
-        name="labelIds"
-        options={labelOptions}
-        selectedIds={formState.labelIds}
-        message={labelMessage}
-        placeholder="Search or create a label..."
-        onChange={onLabelsChange}
-        onCreate={onCreateLabel}
-      />
-
-      <RepeatableField
-        name="ingredients"
-        label="Ingredients"
-        addButtonText="Add ingredient"
-        placeholder="Ex. 2 cups flour"
-        values={formState.ingredients}
-        onChange={(nextValues) => onListChange('ingredients', nextValues)}
-      />
-
-      <RepeatableField
-        name="steps"
-        label="Steps"
-        addButtonText="Add step"
-        placeholder="Ex. Preheat the oven to 180°C"
-        values={formState.steps}
-        onChange={(nextValues) => onListChange('steps', nextValues)}
-      />
-
-      {submitError && (
-        <p className="recipe-detail-error" role="alert">
-          {submitError}
-        </p>
-      )}
-
-      <div className="flex justify-end gap-2">
+      <div className="recipe-detail-actions">
         <Button variant="secondary" type="button" onClick={onCancel}>
           Cancel
         </Button>

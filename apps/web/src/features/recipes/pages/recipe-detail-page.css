@@ -1,0 +1,7 @@
+.recipe-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-scale-4);
+  height: 100%;
+  min-height: 0;
+}

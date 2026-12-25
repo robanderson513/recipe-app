@@ -38,6 +38,19 @@ function mockRequests(
 }
 
 describe('RecipeDetailPage', () => {
+  it('keeps form actions outside the scrollable fields', () => {
+    mockRequests(async () => ({ ok: true }));
+    renderRecipeDetailPage();
+
+    const fields = document.querySelector('.recipe-detail-fields');
+    const actions = document.querySelector('.recipe-detail-actions');
+
+    expect(fields).toBeInTheDocument();
+    expect(actions).toBeInTheDocument();
+    expect(within(fields as HTMLElement).queryByRole('button', { name: /^cancel$/i })).not.toBeInTheDocument();
+    expect(within(actions as HTMLElement).getByRole('button', { name: /^cancel$/i })).toBeInTheDocument();
+  });
+
   it('submits the recipe and navigates to the list after saving', async () => {
     const fetchMock = mockRequests(async () => ({ ok: true }));
     renderRecipeDetailPage();

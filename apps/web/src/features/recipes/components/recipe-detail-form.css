@@ -1,4 +1,19 @@
 .recipe-detail-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-scale-4);
+  min-height: 0;
+
+  .recipe-detail-fields {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-scale-4);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
   .field-group,
   .field-row {
     display: grid;
@@ -7,6 +22,13 @@
 
   .field-row {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .recipe-detail-actions {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: var(--spacing-scale-2);
   }
 }
 
