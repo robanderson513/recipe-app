@@ -14,6 +14,13 @@ export class RecipesService {
     private readonly labelsRepository: Repository<Label>
   ) {}
 
+  findAll(): Promise<Recipe[]> {
+    return this.recipesRepository.find({
+      relations: { labels: true },
+      order: { createdAt: 'DESC' }
+    });
+  }
+
   async create(recipe: CreateRecipeDto): Promise<Recipe> {
     const labels = recipe.labelIds.length === 0 ? [] : await this.labelsRepository.findBy({ id: In(recipe.labelIds) });
 
