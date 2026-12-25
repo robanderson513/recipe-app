@@ -10,6 +10,7 @@ type AppRoute = {
   path: string;
   element: ReactNode;
   action?: ActionFunction;
+  backTo?: string;
   navigation?: {
     label: string;
     to: string;
@@ -35,11 +36,13 @@ export const APP_ROUTES: readonly AppRoute[] = [
   {
     path: '/recipes/new',
     element: <RecipeDetailPage />,
-    action: createRecipeAction
+    action: createRecipeAction,
+    backTo: '/recipes'
   },
   {
     path: '/labels',
-    element: <LabelsPage />
+    element: <LabelsPage />,
+    backTo: '/recipes'
   }
 ];
 
