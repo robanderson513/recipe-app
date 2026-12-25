@@ -1,0 +1,111 @@
+.multi-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-scale-1);
+}
+
+.multi-select-field > label {
+  font-weight: var(--typography-font-weight-strong);
+}
+
+.multi-select-control {
+  position: relative;
+}
+
+.multi-select-selected {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-scale-1);
+  padding: var(--spacing-scale-1) var(--spacing-scale-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-default);
+}
+
+.multi-select-selected:focus-within {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.multi-select-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-scale-1);
+  padding-left: var(--spacing-scale-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-weight: var(--typography-font-weight-emphasis);
+}
+
+.multi-select-chip-remove {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.multi-select-chip-remove:hover:not(:disabled) {
+  color: var(--color-text-primary);
+}
+
+.multi-select-input {
+  min-width: 120px;
+  flex: 1;
+  padding: var(--spacing-scale-1) 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.multi-select-options {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--spacing-scale-1));
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  padding: var(--spacing-scale-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-md);
+}
+
+.multi-select-option {
+  width: 100%;
+  padding: var(--spacing-scale-2) var(--spacing-scale-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.multi-select-option:hover,
+.multi-select-option:focus-visible {
+  background: var(--color-surface-subtle);
+  outline: 0;
+}
+
+.multi-select-create {
+  color: var(--color-action-primary-default);
+  font-weight: var(--typography-font-weight-strong);
+}
+
+.multi-select-options,
+.multi-select-options > li {
+  list-style: none;
+}

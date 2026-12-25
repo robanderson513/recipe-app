@@ -6,7 +6,7 @@ export class Label {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 40 })
+  @Column({ type: 'varchar', length: 40, unique: true })
   name!: string;
 
   @ManyToMany(() => Recipe, (recipe) => recipe.labels)

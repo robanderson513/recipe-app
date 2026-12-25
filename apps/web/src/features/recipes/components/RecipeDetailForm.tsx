@@ -1,6 +1,6 @@
 import type { ChangeEventHandler } from 'react';
 import Button from '@ui/Button';
-import { Dropdown, Input, RepeatableField, TextArea } from '@form';
+import { Dropdown, Input, MultiSelect, RepeatableField, TextArea, type MultiSelectOption } from '@form';
 import './recipe-detail-form.css';
 
 type MeasurementSystem = 'metric' | 'imperial';
@@ -9,6 +9,7 @@ export type RecipeFormState = {
   name: string;
   description: string;
   measurementSystem: MeasurementSystem;
+  labelIds: string[];
   ingredients: string[];
   steps: string[];
 };
@@ -17,7 +18,11 @@ type RecipeDetailFormProps = {
   formState: RecipeFormState;
   isSubmitting: boolean;
   submitError: string;
+  labelOptions: MultiSelectOption[];
+  labelMessage?: string;
+  onCreateLabel: (name: string) => void;
   onInputChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+  onLabelsChange: (labelIds: string[]) => void;
   onListChange: (fieldName: 'ingredients' | 'steps', nextValues: string[]) => void;
   onCancel: () => void;
 };
@@ -26,7 +31,11 @@ function RecipeDetailForm({
   formState,
   isSubmitting,
   submitError,
+  labelOptions,
+  labelMessage,
+  onCreateLabel,
   onInputChange,
+  onLabelsChange,
   onListChange,
   onCancel
 }: RecipeDetailFormProps) {
@@ -64,7 +73,16 @@ function RecipeDetailForm({
         />
       </div>
 
-      <p>Repeatable Multiselect Label here</p>
+      <MultiSelect
+        label="Labels"
+        name="labelIds"
+        options={labelOptions}
+        selectedIds={formState.labelIds}
+        message={labelMessage}
+        placeholder="Search or create a label..."
+        onChange={onLabelsChange}
+        onCreate={onCreateLabel}
+      />
 
       <RepeatableField
         name="ingredients"

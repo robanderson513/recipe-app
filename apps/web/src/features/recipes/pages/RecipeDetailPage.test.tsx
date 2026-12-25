@@ -20,10 +20,13 @@ function renderRecipeDetailPage() {
   return router;
 }
 
-function mockRequests(saveRecipe: () => Promise<{ ok: boolean }>) {
+function mockRequests(
+  saveRecipe: () => Promise<{ ok: boolean }>,
+  labels: { id: string; name: string }[] = [{ id: '67c5f3f2-f25d-44d3-a5e2-8ed9b1ef0f6e', name: 'Quick' }]
+) {
   const fetchMock = vi.fn((url: string) => {
-    if (url === '/api/recipe-groups') {
-      return Promise.resolve({ ok: true, json: async () => [] });
+    if (url === '/api/labels') {
+      return Promise.resolve({ ok: true, json: async () => labels });
     }
     if (url === '/api/recipes') {
       return saveRecipe();
@@ -43,7 +46,8 @@ describe('RecipeDetailPage', () => {
     fireEvent.change(screen.getByLabelText(/recipe description/i), {
       target: { value: ' A bright pasta. ' }
     });
-    fireEvent.change(screen.getByLabelText(/recipe group/i), { target: { value: 'favorites' } });
+    fireEvent.focus(screen.getByRole('combobox', { name: /labels/i }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Quick' }));
     fireEvent.change(screen.getByRole('textbox', { name: /ingredients 1/i }), {
       target: { value: ' 200g spaghetti ' }
     });
@@ -62,7 +66,7 @@ describe('RecipeDetailPage', () => {
       body: JSON.stringify({
         name: 'Lemon pasta',
         description: 'A bright pasta.',
-        groupId: 'favorites',
+        labelIds: ['67c5f3f2-f25d-44d3-a5e2-8ed9b1ef0f6e'],
         measurementSystem: 'metric',
         ingredients: [{ name: '200g spaghetti' }, { name: 'lemon' }],
         steps: ['Boil the pasta.']

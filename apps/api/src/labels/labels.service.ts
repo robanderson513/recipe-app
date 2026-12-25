@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Label } from './entities/label.entity';
@@ -11,7 +11,20 @@ export class LabelsService {
     private readonly labelRepository: Repository<Label>
   ) {}
 
-  create(label: CreateLabelDto): Promise<Label> {
+  findAll(): Promise<Label[]> {
+    return this.labelRepository.find({ order: { name: 'ASC' } });
+  }
+
+  async create(label: CreateLabelDto): Promise<Label> {
+    const existingLabel = await this.labelRepository
+      .createQueryBuilder('label')
+      .where('LOWER(label.name) = LOWER(:name)', { name: label.name })
+      .getOne();
+
+    if (existingLabel != null) {
+      throw new ConflictException(`A label named "${label.name}" already exists.`);
+    }
+
     const labelEntity = this.mapCreateLabelDtoToEntity(label);
     const labelSave = this.labelRepository.create(labelEntity);
 
