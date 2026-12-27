@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LabelsPage from './LabelsPage';
 
@@ -50,6 +51,26 @@ describe('LabelsPage', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'Fast' })
     });
+  });
+
+  it('cancels without showing validation before the click completes', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
+    render(<LabelsPage />);
+
+    await screen.findByText('No labels created yet.');
+    await user.click(screen.getByRole('button', { name: 'Add label' }));
+    const input = screen.getByRole('textbox', { name: /label name/i });
+    const cancelButton = screen.getByRole('button', { name: /^cancel$/i });
+
+    expect(input).toHaveFocus();
+    await user.pointer([{ target: cancelButton, keys: '[MouseLeft>]' }]);
+
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.pointer([{ target: cancelButton, keys: '[/MouseLeft]' }]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('confirms before deleting a label', async () => {
