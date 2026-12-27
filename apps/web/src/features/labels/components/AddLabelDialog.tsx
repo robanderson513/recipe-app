@@ -40,7 +40,7 @@ function AddLabelDialog({ label, onCancel, onSubmit }: AddLabelDialogProps) {
         onClose={onCancel}
         actions={
           <>
-            <Button variant="secondary" onClick={onCancel}>
+            <Button variant="secondary" onMouseDown={(event) => event.preventDefault()} onClick={onCancel}>
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting || name.trim().length === 0}>
